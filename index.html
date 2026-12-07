@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FLORÆON</title>
+    <title>Fiore ASCII 3D Infinito</title>
     <!-- Caricamento affidabile di Three.js r128 e OrbitControls da cdnjs -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/examples/js/controls/OrbitControls.js"></script>
@@ -39,11 +39,109 @@
         canvas:active {
             cursor: grabbing;
         }
+        .flower-info-button {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 20;
+            width: 48px;
+            height: 48px;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            border-radius: 50%;
+            background: rgba(12, 12, 12, 0.92);
+            color: #ffffff;
+            font: 800 22px/1 "Fira Code", monospace;
+            cursor: pointer;
+        }
+        .flower-info-button:focus-visible,
+        .flower-info-close:focus-visible {
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
+        .flower-info-panel {
+            position: fixed;
+            right: 24px;
+            bottom: 84px;
+            z-index: 19;
+            width: min(340px, calc(100vw - 48px));
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            border-radius: 16px;
+            background: rgba(10, 10, 10, 0.96);
+            color: #ffffff;
+            font-family: "Fira Code", monospace;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+        }
+        .flower-info-panel[hidden] {
+            display: none;
+        }
+        .flower-info-panel h2 {
+            margin: 0 38px 16px 0;
+            font-size: 18px;
+            line-height: 1.35;
+        }
+        .flower-info-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 44px;
+            height: 44px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #ffffff;
+            font: 800 18px/1 "Fira Code", monospace;
+            cursor: pointer;
+        }
+        .flower-info-panel p {
+            margin-top: 10px;
+            color: #d9d9d9;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+        .flower-info-panel dl {
+            display: grid;
+            grid-template-columns: max-content 1fr;
+            gap: 8px 12px;
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .flower-info-panel dt {
+            color: #a9a9a9;
+        }
+        .flower-info-panel dd {
+            margin: 0;
+            color: #ffffff;
+        }
+        @media (max-width: 480px) {
+            .flower-info-button {
+                right: 16px;
+                bottom: 16px;
+            }
+            .flower-info-panel {
+                right: 16px;
+                bottom: 72px;
+                width: calc(100vw - 32px);
+            }
+        }
     </style>
 </head>
 <body>
 
     <div id="canvas-container"></div>
+    <button class="flower-info-button" id="flower-info-button" type="button"
+        aria-label="Mostra informazioni sul fiore" aria-expanded="false" aria-controls="flower-info-panel">?</button>
+    <aside class="flower-info-panel" id="flower-info-panel" role="dialog" aria-modal="false"
+        aria-labelledby="flower-info-title" hidden>
+        <button class="flower-info-close" id="flower-info-close" type="button"
+            aria-label="Chiudi informazioni">×</button>
+        <h2 id="flower-info-title"></h2>
+        <dl id="flower-info-details"></dl>
+        <p id="flower-info-description"></p>
+    </aside>
 
     <script>
         // Set completo di caratteri ammessi: esclusivamente numeri (0-9) e segni (/, \, |, -, _)
@@ -206,6 +304,7 @@
         let scene, camera, renderer, controls;
         let flowerGroup;
         let charAtlasTexture;
+        let currentSpeciesDNA = null;
         const clock = new THREE.Clock();
         let growthProgress = 0.0;
         let isRenderingLoopActive = false;
@@ -311,6 +410,9 @@
                 )));
 
             return {
+                primaryName: primary.name,
+                secondaryName: secondary.name,
+                hybridBlend,
                 isSpiral,
                 layerCount,
                 petalsPerLayer,
@@ -775,6 +877,7 @@
             const seed = (Date.now() % 1000000) + Math.floor(Math.random() * 999999);
             const rng = createSeededRandom(seed);
             const speciesDNA = generateRandomSpeciesDNA(rng);
+            currentSpeciesDNA = speciesDNA;
 
             // Esemplare principale centrale ad altissimo dettaglio
             const mainFlower = createDetailedFlowerMesh(speciesDNA, rng, {
@@ -966,6 +1069,75 @@
         /**
          * Inizializzazione WebGL, Camera e controlli orbitali
          */
+        function setupFlowerInfo() {
+            const button = document.getElementById('flower-info-button');
+            const panel = document.getElementById('flower-info-panel');
+            const closeButton = document.getElementById('flower-info-close');
+            const title = document.getElementById('flower-info-title');
+            const details = document.getElementById('flower-info-details');
+            const description = document.getElementById('flower-info-description');
+
+            function closePanel() {
+                panel.hidden = true;
+                button.setAttribute('aria-expanded', 'false');
+                button.focus();
+            }
+
+            function openPanel() {
+                if (!currentSpeciesDNA) return;
+
+                const dna = currentSpeciesDNA;
+                const isHybrid = dna.primaryName !== dna.secondaryName && dna.hybridBlend > 0;
+                title.textContent = isHybrid
+                    ? `${dna.primaryName} × ${dna.secondaryName}`
+                    : dna.primaryName;
+
+                const leafNames = {
+                    serrated: 'seghettata',
+                    round: 'arrotondata',
+                    heart: 'a forma di cuore',
+                    lance: 'lanceolata',
+                    lobed: 'lobata'
+                };
+                const leafDescription = leafNames[dna.leafStyle] || dna.leafStyle;
+                const rows = [
+                    ['Tipo', isHybrid ? 'Ibrido botanico' : 'Specie archetipica'],
+                    ['Strati', String(dna.layerCount)],
+                    ['Petali per strato', String(dna.petalsPerLayer)],
+                    ['Stami', String(dna.stamenCount)],
+                    ['Foglie', leafDescription],
+                    ['Stelo', `${dna.stemHeight.toFixed(1)} unità di altezza`],
+                    ['Spine', dna.hasThorns ? 'presenti' : 'assenti']
+                ];
+
+                details.replaceChildren();
+                rows.forEach(([label, value]) => {
+                    const term = document.createElement('dt');
+                    const definition = document.createElement('dd');
+                    term.textContent = label;
+                    definition.textContent = value;
+                    details.append(term, definition);
+                });
+
+                description.textContent = isHybrid
+                    ? 'Questo esemplare combina le caratteristiche di due specie botaniche in un DNA generato proceduralmente.'
+                    : 'Questo esemplare segue i tratti dell’archetipo botanico selezionato, con variazioni cromatiche e morfologiche uniche.';
+
+                panel.hidden = false;
+                button.setAttribute('aria-expanded', 'true');
+                closeButton.focus();
+            }
+
+            button.addEventListener('click', () => {
+                if (panel.hidden) openPanel();
+                else closePanel();
+            });
+            closeButton.addEventListener('click', closePanel);
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && !panel.hidden) closePanel();
+            });
+        }
+
         window.onload = function() {
             const container = document.getElementById('canvas-container');
 
@@ -1011,6 +1183,7 @@
 
                 charAtlasTexture = createAsciiAtlas();
                 buildRandomFlowerSpecimen();
+                setupFlowerInfo();
 
                 growthProgress = 0.08;
 
