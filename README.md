@@ -1,51 +1,174 @@
-# 🌹 Rose ASCII 3D
+# Fiore ASCII 3D Infinito
 
-Un giardino botanico digitale interattivo realizzato in **HTML5 e Three.js**, in cui tre rose tridimensionali prendono vita attraverso una crescita procedurale fluida, composte interamente da cifre numeriche e caratteri speciali in stile terminale.
+Un giardino botanico digitale interattivo realizzato in **HTML5 e Three.js**, in cui un'intera aiuola di fiori tridimensionali prende vita attraverso una crescita procedurale fluida, composta interamente da cifre numeriche e caratteri speciali in stile terminale.
 
-## ✨ Caratteristiche Principali
+A ogni apertura della pagina viene generata una specie diversa, incrociando casualmente due delle 124 specie botaniche disponibili. La scena mostra un esemplare principale al centro e un giardino di 14-20 steli o boccioli della stessa specie disposti su anelli concentrici.
 
-* **Rendering a Caratteri ASCII**: Ogni fiore (stelo, spine, foglie, pistillo e petali avvolti) è renderizzato tramite uno shader personalizzato che mappa caratteri tipografici (`0-9`, `/`, `\`, `|`, `-`, `_`) nello spazio 3D.
-* **Crescita in Tempo Reale**: Le rose sbocciano gradualmente dal basso verso l'alto all'avvio della pagina.
-* **Completamente Immobile e Nitido**: Ottimizzato per mantenere la massima leggibilità dei caratteri senza rotazioni o distrazioni automatiche.
-* **Controlli Liberi (Zoom & Pan)**: 
-  * **Zoom / Allontanamento**: Tramite la rotellina del mouse o *pinch-to-zoom* su dispositivi touch.
-  * **Rotazione**: Trascina con il tasto sinistro del mouse o con un dito.
-  * **Spostamento (Pan)**: Trascina con il tasto destro.
-* **Prestazioni Fluide (60 FPS)**: Grazie al rendering condizionale su richiesta (*on-demand rendering*), il consumo della GPU scende a zero una volta completata la crescita, garantendo zero lag anche su smartphone e tablet.
+## Caratteristiche principali
 
----
+- **Rendering a caratteri ASCII**: ogni fiore (stelo nervato, spine, foglie scolpite, sepali, stami con antere e petali in 3D) è renderizzato tramite uno shader personalizzato che mappa caratteri tipografici (`0-9`, `/`, `\`, `|`, `-`, `_`) nello spazio tridimensionale.
+- **124 specie di fiori**: ogni specie ha parametri propri (numero di strati, petali per strato, apertura, curvatura, larghezza e lunghezza dei petali, proporzione del disco, numero di stami, presenza di spine, forma delle foglie) e un set di palette cromatiche dedicate.
+- **Specie sempre diverse**: due archetipi vengono incrociati con un fattore di ibridazione casuale, arricchito da leggere variazioni di tonalità, per un esemplare unico a ogni caricamento.
+- **Composizione a giardino**: un fiore principale centrale e numerosi companion (boccioli o steli completi) disposti su due anelli concentrici attorno ad esso.
+- **Crescita in tempo reale**: i fiori sbocciano gradualmente dal basso verso l'alto, con un breve flash luminoso sul punto di nascita di ogni carattere.
+- **Vista dall'alto inclinata**: la telecamera parte da una prospettiva dall'alto con un'inclinazione di circa 43 gradi, non perfettamente verticale.
+- **Controlli liberi**:
+  - **Zoom / allontanamento**: rotellina del mouse o pinch-to-zoom su dispositivi touch.
+  - **Rotazione**: trascina con il tasto sinistro del mouse o con un dito.
+  - **Spostamento (pan)**: tasto destro del mouse o Shift + trascina.
+- **Prestazioni fluide**: il loop di rendering si ferma automaticamente quando la crescita è terminata e la telecamera è ferma, azzerando il consumo di CPU e GPU.
 
-## 🚀 Come Visualizzarlo Online (GitHub Pages)
+## Come vederlo online (GitHub Pages)
 
-Puoi aprire e testare il progetto direttamente dal browser in pochi secondi tramite **GitHub Pages**:
+1. Assicurati che il file principale si chiami esattamente `index.html` e si trovi nella radice del repository.
+2. Vai su **Settings** del repository su GitHub.
+3. Nel menu di sinistra seleziona **Pages**.
+4. Sotto **Branch** scegli il ramo `main` (o `master`) e la cartella `/ (root)`, poi premi **Save**.
+5. Dopo circa un minuto GitHub genera il link pubblico della pagina.
 
-1. Assicurati che il file principale si trovi nella radice del repository con il nome esatto `index.html`.
-2. Vai su **Settings** (Impostazioni) del tuo repository su GitHub.
-3. Nel menu di sinistra, seleziona **Pages**.
-4. Sotto **Branch**, seleziona il ramo `main` (o `master`) e la cartella `/ (root)`, quindi clicca su **Save**.
-5. Dopo circa un minuto, GitHub genererà il link pubblico in cima alla pagina da cui accedere al giardino 3D.
+## Esecuzione locale
 
----
+Non serve alcun server o installazione di dipendenze: Three.js e OrbitControls vengono caricati da CDN.
 
-## 💻 Esecuzione Locale
+1. Clona o scarica il repository.
+2. Apri il file `index.html` con un browser moderno (Chrome, Firefox, Safari, Edge).
 
-Non è richiesto alcun server o installazione di dipendenze (Node.js, NPM, ecc.) poiché le librerie di Three.js vengono caricate tramite CDN ufficiali (`unpkg`).
+## Tecnologie utilizzate
 
-1. Clona o scarica questo repository sul tuo computer.
-2. Assicurati di avere il file `index.html`.
-3. Apri il file `index.html` con qualsiasi browser moderno (Chrome, Firefox, Safari, Edge).
+- **HTML5 / CSS3**: pagina a schermo intero e gestione del canvas WebGL.
+- **JavaScript**: logica di generazione procedurale delle geometrie botaniche.
+- **Three.js r128**: scena 3D, telecamera prospettica e controlli orbitali (`OrbitControls`, con fallback manuale per zoom, rotazione e pan).
+- **GLSL Shaders**: calcolo personalizzato della dimensione dei punti in base alla distanza, gestione della texture atlas dei caratteri e colorazione per parte anatomica.
 
----
+## Le 124 specie di fiori
 
-## 🛠️ Tecnologie Utilizzate
+Elenco completo delle specie presenti in `BOTANICAL_ARCHETYPES`:
 
-* **HTML5 / CSS3**: Per il reset della pagina a schermo intero e la gestione del canvas WebGL.
-* **JavaScript (ES Modules)**: Per la logica di generazione procedurale delle geometrie botaniche.
-* **Three.js (v0.160.0)**: Per la gestione della scena 3D, della telecamera prospettica e dei controlli orbitali (`OrbitControls`).
-* **GLSL Shaders**: Per il calcolo customizzato della dimensione dei punti in base alla distanza e la gestione della texture atlas dei caratteri.
+1. Rosa
+2. Loto
+3. Girasole
+4. Tulipano
+5. Giglio
+6. Dalia
+7. Orchidea
+8. Fiore di Ciliegio
+9. Crisantemo
+10. Peonia
+11. Ibisco
+12. Margherita
+13. Papavero
+14. Camelia
+15. Narciso
+16. Giunchiglia
+17. Iris
+18. Freesia
+19. Mughetto
+20. Campanula
+21. Fiore di Melo
+22. Mandorlo
+23. Susino
+24. Lavanda
+25. Gelsomino
+26. Magnolia
+27. Gardenia
+28. Leucantemo
+29. Astro
+30. Zinnia
+31. Echinacea
+32. Dente di Leone
+33. Fiordaliso
+34. Ranuncolo
+35. Anemone
+36. Fresia doppia
+37. Strelitzia
+38. Alstroemeria
+39. Hellebo
+40. Delphinium
+41. Aconito
+42. Lupino
+43. Salvia
+44. Rododendro
+45. Azalea
+46. Buganvillea
+47. Bouganvillea rosa
+48. Iperico
+49. Fiore di pesco
+50. Dalia cactus
+51. Strelitzia regale
+52. Protea
+53. Warata
+54. Canna
+55. Calla
+56. Amaryllis
+57. Gladio
+58. Nontiscordardime
+59. Pervinca
+60. Geranio
+61. Pasque
+62. Violetta
+63. Erica
+64. Gerbera
+65. Ciclamino
+66. Achillea
+67. Lantana
+68. Begonia
+69. Lantana gialla
+70. Eschscholzia
+71. Calendula
+72. Ortensia
+73. Petunia
+74. Tagete
+75. Viola del pensiero
+76. Giacinto
+77. Garofano
+78. Gaura
+79. Gazania
+80. Portulaca
+81. Fucsia
+82. Primula
+83. Elleboro
+84. Agapanto
+85. Lobelia
+86. Agerato
+87. Liatris
+88. Camomilla
+89. Cicoria selvatica
+90. Malva
+91. Bucaneve
+92. Croco
+93. Viola mammola
+94. Digitale
+95. Aquilegia
+96. Nigella
+97. Silene
+98. Echium
+99. Prunella
+100. Tanaceto
+101. Adonide
+102. Gittaione
+103. Linaria
+104. Corbezzolo
+105. Glicine
+106. Lilla
+107. Orchidea Falena
+108. Cimbidio
+109. Scarpetta di Venere
+110. Stella di Natale
+111. Anturio
+112. Lisianthus
+113. Plumbago
+114. Cuor di Maria
+115. Calceolaria
+116. Cineraria
+117. Gipsofila
+118. Allium ornamentale
+119. Astilbe
+120. Amaranto
+121. Passiflora
+122. Fiore di loto
+123. Ninfea
+124. Cardo dei lanaioli
 
----
-
-## 📄 Licenza
+## Licenza
 
 Questo progetto è distribuito sotto licenza MIT. Sentiti libero di usarlo, modificarlo e condividerlo.
