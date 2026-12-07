@@ -821,7 +821,8 @@
             let prevX = 0;
             let prevY = 0;
             let pinchStartDist = 0;
-            let spherical = { radius: 22, theta: 0, phi: Math.PI / 2 - 0.1 };
+            // Angolo polare ~43 gradi: vista dall'alto, inclinata (non verticale)
+            let spherical = { radius: 22, theta: 0, phi: 0.75 };
             const target = new THREE.Vector3(0, 0.6, 0);
 
             const updateCamera = () => {
@@ -973,7 +974,8 @@
                 scene.background = new THREE.Color(0x000000);
 
                 camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 300);
-                camera.position.set(0, 2.8, 22);
+                // Vista dall'alto ma leggermente inclinata verso il basso (non perfettamente verticale)
+                camera.position.set(0, 13.2, 12.4);
 
                 renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
                 renderer.setSize(window.innerWidth, window.innerHeight);
